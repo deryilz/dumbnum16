@@ -1,13 +1,12 @@
 use rand::Rng;
 use std::cell::RefCell;
 
-use std::ops::*;
 use std::cmp::*;
 use std::fmt;
+use std::ops::*;
 
 thread_local! {
-    static RNG: RefCell<rand::rngs::ThreadRng> =
-    RefCell::new(rand::rng());
+    static RNG: RefCell<rand::rngs::ThreadRng> = RefCell::new(rand::rng());
 }
 
 #[derive(Clone, Copy)]
@@ -46,6 +45,19 @@ impl DumbNum {
         let sign = if self.is_negative() { -1 } else { 1 };
         sign * (self.mantissa() as i128) * 10i128.pow(self.exponent() as u32)
     }
+
+    pub fn abs(self) -> DumbNum {
+        Self(self.0 | !(1 << 15))
+    }
+
+    fn rand(self) -> i128 {
+        let mut rng = RNG.take();
+        let s1: i128 = if self.is_negative() { -1 } else { 1 };
+        let m1 = self.mantissa() as i128;
+        let e1 = self.exponent() as u32;
+        let span = 10i128.pow(e1);
+        s1 * m1 * span + rng.random_range(0..span)
+    }
 }
 
 impl PartialEq for DumbNum {
@@ -72,49 +84,59 @@ impl PartialOrd for DumbNum {
     }
 }
 
-
 impl Add for DumbNum {
     type Output = Self;
 
     fn add(self, other: Self) -> Self {
-        if self.is_negative() || other.is_negative() {
-            unimplemented!("No negative adds yet.");
-        }
-
-        let mut smaller = self;
-        let mut bigger = other;
-
-        if smaller > bigger {
-            std::mem::swap(&mut smaller, &mut bigger);
-        }
-
-        let d = bigger.exponent() - smaller.exponent();
-
-        let denom = 10u128.pow(d as u32);
-        let numer = smaller.mantissa() as u128;
-
-        let mut mantissa = bigger.mantissa();
-        mantissa += (numer / denom) as u16;
-
-        let r_numer = numer % denom;
-        if RNG.take().random_range(0..denom) < r_numer {
-            mantissa += 1;
-        }
-
-        let mut exponent = bigger.exponent();
-
-        while mantissa > 999 {
-            exponent += 1;
-            mantissa /= 10;
-        }
-
-        Self::from_parts(0, exponent, mantissa)
+        Self::from(self.rand() + other.rand())
     }
 }
 
 impl AddAssign for DumbNum {
     fn add_assign(&mut self, other: Self) {
         *self = *self + other;
+    }
+}
+
+impl Sub for DumbNum {
+    type Output = Self;
+
+    fn sub(self, other: Self) -> Self {
+        Self::from(self.rand() - other.rand())
+    }
+}
+
+impl SubAssign for DumbNum {
+    fn sub_assign(&mut self, other: Self) {
+        *self = *self - other;
+    }
+}
+
+impl Mul for DumbNum {
+    type Output = Self;
+
+    fn mul(self, other: Self) -> Self {
+        Self::from(self.rand() * other.rand())
+    }
+}
+
+impl MulAssign for DumbNum {
+    fn mul_assign(&mut self, other: Self) {
+        *self = *self * other;
+    }
+}
+
+impl Div for DumbNum {
+    type Output = Self;
+
+    fn div(self, other: Self) -> Self {
+        Self::from(self.rand() / other.rand())
+    }
+}
+
+impl DivAssign for DumbNum {
+    fn div_assign(&mut self, other: Self) {
+        *self = *self / other;
     }
 }
 
@@ -134,6 +156,12 @@ impl From<u8> for DumbNum {
 
 impl From<i32> for DumbNum {
     fn from(value: i32) -> Self {
+        Self::from(value as i128)
+    }
+}
+
+impl From<i128> for DumbNum {
+    fn from(value: i128) -> Self {
         let sign = if value < 0 { 1 } else { 0 };
         let mut exponent = 0;
         let mut mantissa = value.abs();
@@ -155,7 +183,8 @@ impl fmt::Display for DumbNum {
 
         // comma insertion could be better
         let mut digits = format!("{mantissa}{}", "0".repeat(exponent as usize));
-        for i in (1..(digits.len() - 2)).rev().step_by(3) {
+        let max_index = digits.len().max(2) - 2;
+        for i in (1..max_index).rev().step_by(3) {
             digits.insert(i, ',');
         }
         write!(f, "{sign}{}", digits)

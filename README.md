@@ -1,7 +1,6 @@
 # DumbNum16
 
-(I plan to make a casual blog post about this soon!)
-(This repo is a simple proof-of-concept, and should definitely not be used in production!)
+(I plan to make a casual blog post about this soon! This repo is a simple proof-of-concept, and should definitely not be used in production!)
 
 DumbNum16 is an integer format for humans who don't care about accuracy. It uses only 16 bits to represent a number up to 10^34, but at a huge cost of accuracy and performance.
 
@@ -39,6 +38,4 @@ println!("Result is {n}");
 
 ### Things I still need to do
 
-- Allow adding with negative numbers (subtraction)
 - Properly handle -0 and +-Infinity in operations
-- Decide whether I want multiplication/division
