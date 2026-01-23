@@ -47,7 +47,7 @@ impl DumbNum {
     }
 
     pub fn abs(self) -> DumbNum {
-        Self(self.0 | !(1 << 15))
+        Self(self.0 & !(1 << 15))
     }
 
     fn rand(self) -> i128 {
