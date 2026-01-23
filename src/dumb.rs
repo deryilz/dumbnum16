@@ -51,12 +51,16 @@ impl DumbNum {
     }
 
     fn rand(self) -> i128 {
-        let mut rng = RNG.take();
-        let s1: i128 = if self.is_negative() { -1 } else { 1 };
-        let m1 = self.mantissa() as i128;
-        let e1 = self.exponent() as u32;
-        let span = 10i128.pow(e1);
-        s1 * m1 * span + rng.random_range(0..span)
+        let sign: i128 = if self.is_negative() { -1 } else { 1 };
+        let mantissa = self.mantissa() as i128;
+        let exponent = self.exponent() as u32;
+
+        if exponent == 0 {
+            sign * mantissa
+        } else {
+            let span = 10i128.pow(exponent);
+            sign * mantissa * span + RNG.take().random_range(0..span)
+        }
     }
 }
 
