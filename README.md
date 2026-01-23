@@ -25,6 +25,18 @@ DumbNum16s have some nice properties:
 
 DumbNum16s are similar to [Morris Counters](https://en.wikipedia.org/wiki/Approximate_counting_algorithm), but are more human-readable (due to being base-10) and have better accuracy for small numbers. I doubt any of the ideas in this repo are actually new. Maybe you could use something like this for a video view count or something, where you don't actually care about the exact value.
 
+### Code example
+
+```rs
+let mut n = DumbNum::from(1_000_000);
+
+for _ in 0..40_000 {
+    n += DumbNum::from(250);
+}
+
+println!("Result is {n}");
+```
+
 ### Things I still need to do
 
 - Allow adding with negative numbers (subtraction)
